@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>McCartney Song Ranker</title>
+<meta name="description" content="Score and rank Paul McCartney's solo songs across 8 musical dimensions. 229 songs from 1970 to 2020.">
+<meta property="og:title" content="McCartney Song Ranker">
+<meta property="og:description" content="Score and rank Paul McCartney's post-Beatles songs across composition, vocals, bass line, and more!">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --amber:#e8820a;--amber-bg:#fdf3e0;--amber-dark:#7a4200;
+  --cobalt:#1a3a8f;--cobalt-bg:#e8edf8;--cobalt-light:#4a6abf;
+  --crimson:#b81c1c;--crimson-bg:#faeaea;
+  --grass:#1a7a2a;--grass-bg:#e8f5ea;
+  --sun:#e8c20a;
+  --ink:#1a1008;--ink2:#3d2a10;--ink3:#7a5a30;
+  --parchment:#fdf6e8;--parchment2:#f0e8d0;
+  --border:#d4b870;--border2:#b89040;
+  --card:#fffdf5;--surface:#f8f0d8;
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--parchment);color:var(--ink);min-height:100vh}
+
+/* ── Zigzag borders ── */
+.zig{height:16px;width:100%}
+.zig-top{background:repeating-linear-gradient(90deg,var(--crimson) 0 20px,var(--sun) 20px 40px,var(--cobalt) 40px 60px,var(--grass) 60px 80px);clip-path:polygon(0 0,100% 0,100% 55%,98.5% 100%,97% 55%,95.5% 100%,94% 55%,92.5% 100%,91% 55%,89.5% 100%,88% 55%,86.5% 100%,85% 55%,83.5% 100%,82% 55%,80.5% 100%,79% 55%,77.5% 100%,76% 55%,74.5% 100%,73% 55%,71.5% 100%,70% 55%,68.5% 100%,67% 55%,65.5% 100%,64% 55%,62.5% 100%,61% 55%,59.5% 100%,58% 55%,56.5% 100%,55% 55%,53.5% 100%,52% 55%,50.5% 100%,49% 55%,47.5% 100%,46% 55%,44.5% 100%,43% 55%,41.5% 100%,40% 55%,38.5% 100%,37% 55%,35.5% 100%,34% 55%,32.5% 100%,31% 55%,29.5% 100%,28% 55%,26.5% 100%,25% 55%,23.5% 100%,22% 55%,20.5% 100%,19% 55%,17.5% 100%,16% 55%,14.5% 100%,13% 55%,11.5% 100%,10% 55%,8.5% 100%,7% 55%,5.5% 100%,4% 55%,2.5% 100%,1% 55%,0 100%)}
+.zig-bot{background:repeating-linear-gradient(90deg,var(--grass) 0 20px,var(--cobalt) 20px 40px,var(--sun) 40px 60px,var(--crimson) 60px 80px);clip-path:polygon(0 100%,100% 100%,100% 45%,98.5% 0,97% 45%,95.5% 0,94% 45%,92.5% 0,91% 45%,89.5% 0,88% 45%,86.5% 0,85% 45%,83.5% 0,82% 45%,80.5% 0,79% 45%,77.5% 0,76% 45%,74.5% 0,73% 45%,71.5% 0,70% 45%,68.5% 0,67% 45%,65.5% 0,64% 45%,62.5% 0,61% 45%,59.5% 0,58% 45%,56.5% 0,55% 45%,53.5% 0,52% 45%,50.5% 0,49% 45%,47.5% 0,46% 45%,44.5% 0,43% 45%,41.5% 0,40% 45%,38.5% 0,37% 45%,35.5% 0,34% 45%,32.5% 0,31% 45%,29.5% 0,28% 45%,26.5% 0,25% 45%,23.5% 0,22% 45%,20.5% 0,19% 45%,17.5% 0,16% 45%,14.5% 0,13% 45%,11.5% 0,10% 45%,8.5% 0,7% 45%,5.5% 0,4% 45%,2.5% 0,1% 45%,0 0)}
+
+/* ── Layout ── */
+.app{max-width:860px;margin:0 auto;padding-bottom:2rem}
+
+/* ── Hero ── */
+.hero{background:var(--amber);padding:2rem 2rem 1.6rem;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:0;left:0;right:0;height:8px;background:repeating-linear-gradient(90deg,var(--cobalt) 0 20px,var(--crimson) 20px 40px,var(--grass) 40px 60px,var(--sun) 60px 80px)}
+.hero::after{content:'';position:absolute;bottom:0;left:0;right:0;height:8px;background:repeating-linear-gradient(90deg,var(--sun) 0 20px,var(--grass) 20px 40px,var(--crimson) 40px 60px,var(--cobalt) 60px 80px)}
+.hero-inner{padding:8px 0;display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+.hero-title{font-family:'Playfair Display',serif;font-size:38px;font-weight:900;color:#fff;letter-spacing:-1px;line-height:1.05;text-shadow:3px 3px 0 var(--cobalt)}
+.hero-sub{font-size:12px;font-weight:700;color:var(--sun);letter-spacing:2px;text-transform:uppercase;margin-top:6px}
+.hero-right{text-align:right}
+.hero-badge{display:inline-block;background:var(--cobalt);color:var(--sun);font-size:11px;font-weight:700;padding:4px 12px;border-radius:4px;letter-spacing:1px;text-transform:uppercase;border:2px solid var(--sun)}
+.hero-tagline{font-size:12px;color:rgba(255,255,255,.75);margin-top:6px}
+
+/* ── Nav ── */
+.nav{display:flex;background:var(--cobalt);padding:0 1.5rem;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.nav-btn{font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;padding:13px 18px;cursor:pointer;border:none;background:none;color:rgba(255,255,255,.55);border-bottom:3px solid transparent;letter-spacing:1.5px;text-transform:uppercase;transition:all .15s}
+.nav-btn:hover{color:#fff}
+.nav-btn.active{color:var(--sun);border-bottom-color:var(--sun)}
+
+/* ── Panels ── */
+.panel{display:none;padding:1.8rem 2rem 2.5rem}.panel.active{display:block}
+.section-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--amber);margin-bottom:10px}
+
+/* ── Selects ── */
+.filter-row{display:flex;gap:10px;margin-bottom:1.2rem;flex-wrap:wrap}
+.sel-wrap{position:relative;flex:1;min-width:160px}
+.sel-wrap::after{content:'';position:absolute;right:12px;top:50%;transform:translateY(-30%);width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid var(--ink3);pointer-events:none}
+select{width:100%;height:40px;padding:0 34px 0 12px;border:2px solid var(--border);border-radius:6px;font-size:13px;font-family:'DM Sans',sans-serif;background:var(--card);color:var(--ink);appearance:none;-webkit-appearance:none;cursor:pointer;transition:border-color .15s}
+select:focus{outline:none;border-color:var(--cobalt)}
+
+/* ── Song hero card ── */
+.song-hero{background:var(--card);border:2px solid var(--border);border-radius:12px;padding:1rem 1.25rem;margin-bottom:1.4rem;display:flex;align-items:center;gap:1rem;position:relative;overflow:hidden}
+.song-hero::before{content:'';position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--amber)}
+.hero-art{width:68px;height:68px;border-radius:7px;object-fit:cover;flex-shrink:0;border:2px solid var(--border)}
+.hero-art-ph{width:68px;height:68px;border-radius:7px;flex-shrink:0;border:2px solid var(--border);background:var(--amber);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;color:#fff;font-family:'Playfair Display',serif}
+.song-hero-info{flex:1;min-width:0}
+.song-hero-title{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song-hero-album{font-size:12px;color:var(--ink3);margin-top:3px}
+.song-hero-score{text-align:right;flex-shrink:0}
+.big-score{font-family:'Playfair Display',serif;font-size:40px;font-weight:900;color:var(--border2);line-height:1}
+.big-score.scored{color:var(--cobalt)}
+.score-denom{font-size:12px;color:var(--ink3);font-weight:700}
+.scored-tag{font-size:10px;background:var(--cobalt-bg);color:var(--cobalt);border:1.5px solid var(--cobalt);padding:2px 8px;border-radius:4px;margin-top:4px;display:inline-block;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+.unscored-tag{font-size:10px;background:var(--surface);color:var(--ink3);border:1.5px solid var(--border);padding:2px 8px;border-radius:4px;margin-top:4px;display:inline-block;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+
+/* ── Criteria table ── */
+.crit-table{width:100%;border-collapse:collapse;margin-bottom:1.5rem;background:var(--card);border:2px solid var(--border);border-radius:12px;overflow:hidden}
+.crit-table tbody tr:not(:last-child) td{border-bottom:1px solid var(--parchment2)}
+.crit-table td{padding:10px 14px;vertical-align:middle}
+.crit-name-cell{width:115px;min-width:90px}
+.crit-name{font-size:13px;font-weight:700;color:var(--ink)}
+.crit-hint{font-size:10px;color:var(--ink3);display:block;margin-top:1px}
+.crit-slider-cell{padding:8px 14px !important}
+.slider-row{display:flex;align-items:center;gap:8px}
+.pole{font-size:10px;color:var(--ink3);white-space:nowrap;min-width:74px;flex-shrink:0}
+.pole.right{text-align:right;min-width:90px}
+input[type=range]{-webkit-appearance:none;flex:1;height:4px;border-radius:2px;background:var(--parchment2);outline:none;cursor:pointer;min-width:40px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--cobalt);border:2px solid #fff;box-shadow:0 0 0 2px var(--cobalt)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--cobalt);border:2px solid #fff;box-shadow:0 0 0 2px var(--cobalt);cursor:pointer}
+.crit-val{font-family:'Playfair Display',serif;font-size:22px;font-weight:900;color:var(--cobalt);width:34px;text-align:center}
+
+/* ── Buttons ── */
+.action-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn-primary{font-family:'DM Sans',sans-serif;height:42px;padding:0 24px;background:var(--cobalt);color:#fff;border:none;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;letter-spacing:.5px;transition:opacity .15s;text-transform:uppercase}
+.btn-primary:hover{opacity:.85}
+.btn-reset{font-family:'DM Sans',sans-serif;height:42px;padding:0 18px;background:var(--card);color:var(--ink3);border:2px solid var(--border);border-radius:7px;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s}
+.btn-reset:hover{border-color:var(--ink3);color:var(--ink)}
+.flash{font-size:12px;color:var(--grass);font-weight:700;opacity:0;transition:opacity .2s;letter-spacing:.5px;text-transform:uppercase}
+.flash.show{opacity:1}
+
+/* ── Stats ── */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.4rem}
+.stat-card{background:var(--card);border:2px solid var(--border);border-radius:8px;padding:14px 16px;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px}
+.stat-card:nth-child(1)::before{background:var(--cobalt)}
+.stat-card:nth-child(2)::before{background:var(--amber)}
+.stat-card:nth-child(3)::before{background:var(--crimson)}
+.stat-card:nth-child(4)::before{background:var(--grass)}
+.stat-val{font-family:'Playfair Display',serif;font-size:28px;font-weight:900;color:var(--ink)}
+.stat-lbl{font-size:10px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+
+/* ── Rank filters ── */
+.rank-filters{display:flex;gap:10px;margin-bottom:1.2rem;flex-wrap:wrap}
+.rank-filters input{height:40px;padding:0 14px;border:2px solid var(--border);border-radius:7px;font-size:13px;font-family:'DM Sans',sans-serif;background:var(--card);color:var(--ink);flex:1;min-width:140px;transition:border-color .15s}
+.rank-filters input:focus{outline:none;border-color:var(--cobalt)}
+
+/* ── Rank cards ── */
+.rank-list{display:flex;flex-direction:column;gap:8px}
+.rank-card{background:var(--card);border:2px solid var(--border);border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:border-color .15s,transform .12s}
+.rank-card:hover{border-color:var(--amber);transform:translateY(-2px)}
+.rank-card.top1{border-color:var(--cobalt);background:var(--cobalt-bg)}
+.rank-card.top3{border-color:var(--border2)}
+.rank-num{font-family:'Playfair Display',serif;font-size:20px;font-weight:900;color:var(--border);min-width:28px;text-align:center;flex-shrink:0}
+.rank-card.top1 .rank-num{color:var(--cobalt)}
+.rank-card.top3 .rank-num{color:var(--amber)}
+.rank-art{width:50px;height:50px;border-radius:5px;object-fit:cover;flex-shrink:0;border:1.5px solid var(--border)}
+.rank-art-ph{width:50px;height:50px;border-radius:5px;flex-shrink:0;border:1.5px solid var(--border);background:var(--amber);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;color:#fff;font-family:'Playfair Display',serif}
+.rank-info{flex:1;min-width:0}
+.rank-title{font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank-album{font-size:11px;color:var(--ink3);margin-top:2px}
+.rank-pills{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}
+.pill{font-size:10px;padding:2px 6px;border-radius:4px;background:var(--parchment2);color:var(--ink3);border:1px solid var(--border);font-weight:500}
+.rank-score{font-family:'Playfair Display',serif;font-size:28px;font-weight:900;color:var(--cobalt);min-width:44px;text-align:right;flex-shrink:0}
+.rank-denom{font-size:10px;color:var(--ink3);font-weight:700;text-align:right}
+
+.divider-label{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--ink3);padding:14px 0 7px;font-weight:700}
+.unscored-card{background:var(--surface);border:1.5px solid var(--border);border-radius:9px;padding:9px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;opacity:.6;transition:opacity .15s}
+.unscored-card:hover{opacity:1}
+.empty-state{text-align:center;padding:3rem 2rem;color:var(--ink3);font-size:14px;font-weight:500}
+
+/* ── Add panel ── */
+.add-grid{display:grid;gap:14px;margin-bottom:1.6rem}
+.add-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--amber);display:block;margin-bottom:5px}
+input[type=text],input[type=number]{height:42px;padding:0 14px;border:2px solid var(--border);border-radius:7px;font-size:14px;font-family:'DM Sans',sans-serif;background:var(--card);color:var(--ink);width:100%;transition:border-color .15s}
+input[type=text]:focus,input[type=number]:focus{outline:none;border-color:var(--cobalt)}
+
+/* ── Song management list ── */
+.mgmt-list{border:2px solid var(--border);border-radius:12px;overflow:hidden;max-height:420px;overflow-y:auto}
+.mgmt-hdr{background:var(--cobalt);padding:10px 16px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--sun);position:sticky;top:0}
+.mgmt-album-hdr{padding:8px 16px 4px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--amber);background:var(--surface);border-bottom:1px solid var(--parchment2)}
+.mgmt-row{padding:8px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--parchment2);background:var(--card)}
+.mgmt-row:last-child{border-bottom:none}
+.mgmt-name{font-size:13px;color:var(--ink)}
+.mgmt-check{width:18px;height:18px;border-radius:50%;background:var(--cobalt-bg);border:1.5px solid var(--cobalt);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--cobalt);font-weight:700}
+
+/* ── Footer ── */
+.footer{text-align:center;padding:1.5rem 2rem;font-size:11px;color:var(--ink3);letter-spacing:.5px}
+
+/* ── Responsive ── */
+@media(max-width:580px){
+  .hero-title{font-size:28px}
+  .stats-row{grid-template-columns:1fr 1fr}
+  .add-grid-2{grid-template-columns:1fr}
+  .crit-name-cell{width:80px;min-width:70px}
+  .crit-name{font-size:12px}
+  .pole{min-width:54px;font-size:9px}
+  .pole.right{min-width:70px}
+  .panel{padding:1.2rem 1rem 2rem}
+  .hero{padding:1.5rem 1rem 1.2rem}
+  .nav-btn{padding:12px 12px;font-size:11px;letter-spacing:1px}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="zig zig-top"></div>
+
+  <div class="hero">
+    <div class="hero-inner">
+      <div>
+        <div class="hero-title">McCartney<br>Song Ranker</div>
+        <div class="hero-sub">Post-Beatles &middot; 1970&ndash;2020</div>
+      </div>
+      <div class="hero-right">
+        <div class="hero-badge">229 songs</div>
+        <div class="hero-tagline">Score &bull; Rank &bull; Discover</div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <button class="nav-btn active" onclick="showTab('score')">Score a song</button>
+    <button class="nav-btn" onclick="showTab('rank')">My ranking</button>
+    <button class="nav-btn" onclick="showTab('add')">Add songs</button>
+  </nav>
+
+  <!-- SCORE PANEL -->
+  <div id="panel-score" class="panel active">
+    <div class="section-label">Choose a song</div>
+    <div class="filter-row">
+      <div class="sel-wrap" style="max-width:220px">
+        <select id="album-filter" onchange="buildSongPicker()"></select>
+      </div>
+      <div class="sel-wrap" style="flex:2">
+        <select id="song-picker" onchange="loadSong()"></select>
+      </div>
+    </div>
+
+    <div class="song-hero">
+      <div id="hero-art-wrap"></div>
+      <div class="song-hero-info">
+        <div class="song-hero-title" id="hero-title">Select a song above</div>
+        <div class="song-hero-album" id="hero-album">&mdash;</div>
+      </div>
+      <div class="song-hero-score">
+        <div class="big-score" id="hero-score">-</div>
+        <div class="score-denom" id="hero-denom"></div>
+        <div id="hero-tag"><span class="unscored-tag">Not scored</span></div>
+      </div>
+    </div>
+
+    <div class="section-label">Rate this song</div>
+    <table class="crit-table"><tbody id="crit-body"></tbody></table>
+
+    <div class="action-row">
+      <button class="btn-primary" onclick="saveSong()">Save score</button>
+      <button class="btn-reset" onclick="resetSliders()">Reset sliders</button>
+      <span class="flash" id="flash-msg">&#10003; Saved!</span>
+    </div>
+  </div>
+
+  <!-- RANK PANEL -->
+  <div id="panel-rank" class="panel">
+    <div class="stats-row" id="stats-row"></div>
+    <div class="rank-filters">
+      <input type="text" id="search" placeholder="Search songs or albums..." oninput="renderRanking()">
+      <div class="sel-wrap" style="flex:0 0 195px">
+        <select id="sort-by" onchange="renderRanking()">
+          <option value="total">Sort: overall score</option>
+          <option value="composition">Composition</option>
+          <option value="vocals">Vocals</option>
+          <option value="bassline">Bass line</option>
+          <option value="complexity">Complexity</option>
+          <option value="emotion">Emotion</option>
+          <option value="originality">Originality</option>
+          <option value="production">Production</option>
+          <option value="lyrics">Lyrics</option>
+        </select>
+      </div>
+      <div class="sel-wrap" style="flex:0 0 195px">
+        <select id="album-rank-filter" onchange="renderRanking()"></select>
+      </div>
+    </div>
+    <div class="rank-list" id="ranking-list"></div>
+  </div>
+
+  <!-- ADD PANEL -->
+  <div id="panel-add" class="panel">
+    <div class="section-label">Add a missing song</div>
+    <div class="add-grid">
+      <div>
+        <label class="field-label">Song title</label>
+        <input type="text" id="new-title" placeholder="e.g. Maybe I'm Amazed">
+      </div>
+      <div class="add-grid-2">
+        <div>
+          <label class="field-label">Album</label>
+          <input type="text" id="new-album" placeholder="e.g. McCartney">
+        </div>
+        <div>
+          <label class="field-label">Year</label>
+          <input type="number" id="new-year" placeholder="1970" min="1970" max="2030">
+        </div>
+      </div>
+      <div>
+        <label class="field-label">Era</label>
+        <div class="sel-wrap">
+          <select id="new-era">
+            <option>Wings</option>
+            <option>Solo</option>
+            <option>Single / B-side</option>
+            <option>Collaboration</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px">
+        <button class="btn-primary" onclick="addSong()">Add to list</button>
+        <span class="flash" id="add-flash"></span>
+      </div>
+    </div>
+
+    <div class="section-label">Full song list</div>
+    <div class="mgmt-list">
+      <div class="mgmt-hdr">All songs &mdash; <span id="song-count">0</span> total</div>
+      <div id="mgmt-body"></div>
+    </div>
+  </div>
+
+  <div class="zig zig-bot"></div>
+  <div class="footer">McCartney Song Ranker &bull; Your scores are saved in this browser &bull; Built with love for Paul fans everywhere</div>
+</div>
+
+<script>
+var CRIT=[
+  {id:'composition',name:'Composition',hint:'Melody & harmony',lo:'Simple',hi:'Masterful'},
+  {id:'vocals',name:'Vocals',hint:'Performance & range',lo:'Understated',hi:'Extraordinary'},
+  {id:'bassline',name:'Bass line',hint:'Writing & playing',lo:'Basic',hi:'Iconic'},
+  {id:'complexity',name:'Complexity',hint:'Musical depth',lo:'Simple',hi:'Complex'},
+  {id:'emotion',name:'Emotion',hint:'How much it moves you',lo:'Mild',hi:'Profound'},
+  {id:'originality',name:'Originality',hint:'Unique quality',lo:'Conventional',hi:'Groundbreaking'},
+  {id:'production',name:'Production',hint:'Sound & arrangement',lo:'Raw',hi:'Polished'},
+  {id:'lyrics',name:'Lyrics',hint:'Quality of writing',lo:'Simple',hi:'Poetic'},
+];
+
+var ALBUM_ART={
+  'McCartney':'https://upload.wikimedia.org/wikipedia/en/b/b5/McCartney.jpg',
+  'Ram':'https://upload.wikimedia.org/wikipedia/en/9/9b/McCartney_Ram.jpg',
+  'Wild Life':'https://upload.wikimedia.org/wikipedia/en/9/97/WingsWildLife.jpg',
+  'Red Rose Speedway':'https://upload.wikimedia.org/wikipedia/en/9/9e/Red_Rose_Speedway.jpg',
+  'Band on the Run':'https://upload.wikimedia.org/wikipedia/en/d/d9/Band_on_the_Run.jpg',
+  'Venus and Mars':'https://upload.wikimedia.org/wikipedia/en/6/66/Venus_and_Mars_%28Wings_album%29.jpg',
+  'Wings at the Speed of Sound':'https://upload.wikimedia.org/wikipedia/en/5/5e/WingsAtTheSpeedOfSound.jpg',
+  'London Town':'https://upload.wikimedia.org/wikipedia/en/c/c4/LondonTown.jpg',
+  'Back to the Egg':'https://upload.wikimedia.org/wikipedia/en/f/f2/Back_to_the_Egg.jpg',
+  'McCartney II':'https://upload.wikimedia.org/wikipedia/en/4/46/McCartneyII.jpg',
+  'Tug of War':'https://upload.wikimedia.org/wikipedia/en/b/b0/TugofWar.jpg',
+  'Pipes of Peace':'https://upload.wikimedia.org/wikipedia/en/a/a7/PipesofPeace.jpg',
+  'Press to Play':'https://upload.wikimedia.org/wikipedia/en/5/5d/PresstoPlay.jpg',
+  'Flowers in the Dirt':'https://upload.wikimedia.org/wikipedia/en/a/a5/McCartney-flowers_in_the_dirt.jpg',
+  'Off the Ground':'https://upload.wikimedia.org/wikipedia/en/6/68/OfftheGround.jpg',
+  'Flaming Pie':'https://upload.wikimedia.org/wikipedia/en/6/68/FlamingPie.jpg',
+  'Driving Rain':'https://upload.wikimedia.org/wikipedia/en/3/32/DrivingRain.jpg',
+  'Chaos and Creation in the Backyard':'https://upload.wikimedia.org/wikipedia/en/9/96/ChaosAndCreationInTheBackyard.jpg',
+  'Memory Almost Full':'https://upload.wikimedia.org/wikipedia/en/a/a5/Memory_Almost_Full.jpg',
+  'New':'https://upload.wikimedia.org/wikipedia/en/b/b0/Paul_McCartney_-_New.png',
+  'Egypt Station':'https://upload.wikimedia.org/wikipedia/en/b/b5/Paul_McCartney_Egypt_Station.png',
+  'McCartney III':'https://upload.wikimedia.org/wikipedia/en/f/f3/McCartney_III_album_cover.png',
+  'Broad Street (1984)':'https://upload.wikimedia.org/wikipedia/en/3/35/Give_My_Regards_to_Broad_Street.jpg',
+};
+
+function artEl(album,size){
+  var url=ALBUM_ART[album];
+  var r=size>55?7:5;
+  var wrap=document.createElement('div');
+  wrap.style.cssText='flex-shrink:0;width:'+size+'px;height:'+size+'px;position:relative';
+  if(url){
+    var img=document.createElement('img');
+    img.src=url;img.alt=album;
+    img.style.cssText='width:'+size+'px;height:'+size+'px;border-radius:'+r+'px;object-fit:cover;border:2px solid #d4b870;display:block';
+    img.onerror=function(){img.style.display='none';ph.style.display='flex';};
+    var ph=document.createElement('div');
+    ph.style.cssText='display:none;width:'+size+'px;height:'+size+'px;border-radius:'+r+'px;background:#e8820a;border:2px solid #d4b870;align-items:center;justify-content:center;font-size:'+(size/3)+'px;font-weight:900;color:#fff;font-family:Playfair Display,serif';
+    ph.textContent=album.charAt(0);
+    wrap.appendChild(img);wrap.appendChild(ph);
+  } else {
+    var ph2=document.createElement('div');
+    ph2.style.cssText='width:'+size+'px;height:'+size+'px;border-radius:'+r+'px;background:#e8820a;border:2px solid #d4b870;display:flex;align-items:center;justify-content:center;font-size:'+(size/3)+'px;font-weight:900;color:#fff;font-family:Playfair Display,serif';
+    ph2.textContent=album.charAt(0);
+    wrap.appendChild(ph2);
+  }
+  return wrap;
+}
+
+var BASE=[
+  {id:'s001',title:'The Lovely Linda',album:'McCartney',year:1970},{id:'s002',title:'That Would Be Something',album:'McCartney',year:1970},
+  {id:'s003',title:'Valentine Day',album:'McCartney',year:1970},{id:'s004',title:'Every Night',album:'McCartney',year:1970},
+  {id:'s005',title:'Hot As Sun',album:'McCartney',year:1970},{id:'s006',title:'Junk',album:'McCartney',year:1970},
+  {id:'s007',title:'Man We Was Lonely',album:'McCartney',year:1970},{id:'s008',title:'Oo You',album:'McCartney',year:1970},
+  {id:'s009',title:'Momma Miss America',album:'McCartney',year:1970},{id:'s010',title:'Teddy Boy',album:'McCartney',year:1970},
+  {id:'s011',title:"Maybe I'm Amazed",album:'McCartney',year:1970},{id:'s012',title:'Kreen-Akrore',album:'McCartney',year:1970},
+  {id:'s013',title:'Another Day',album:'Single (1971)',year:1971},{id:'s014',title:'Oh Woman, Oh Why',album:'Single (1971)',year:1971},
+  {id:'s015',title:'Too Many People',album:'Ram',year:1971},{id:'s016',title:'3 Legs',album:'Ram',year:1971},
+  {id:'s017',title:'Ram On',album:'Ram',year:1971},{id:'s018',title:'Dear Boy',album:'Ram',year:1971},
+  {id:'s019',title:'Uncle Albert / Admiral Halsey',album:'Ram',year:1971},{id:'s020',title:'Smile Away',album:'Ram',year:1971},
+  {id:'s021',title:'Heart of the Country',album:'Ram',year:1971},{id:'s022',title:'Monkberry Moon Delight',album:'Ram',year:1971},
+  {id:'s023',title:'Eat at Home',album:'Ram',year:1971},{id:'s024',title:'Long Haired Lady',album:'Ram',year:1971},
+  {id:'s025',title:'The Back Seat of My Car',album:'Ram',year:1971},
+  {id:'s026',title:'Mumbo',album:'Wild Life',year:1971},{id:'s027',title:'Bip Bop',album:'Wild Life',year:1971},
+  {id:'s028',title:'Love Is Strange',album:'Wild Life',year:1971},{id:'s029',title:'Wild Life',album:'Wild Life',year:1971},
+  {id:'s030',title:'Some People Never Know',album:'Wild Life',year:1971},{id:'s031',title:'I Am Your Singer',album:'Wild Life',year:1971},
+  {id:'s032',title:'Tomorrow',album:'Wild Life',year:1971},{id:'s033',title:'Dear Friend',album:'Wild Life',year:1971},
+  {id:'s034',title:'Give Ireland Back to the Irish',album:'Single (1972)',year:1972},{id:'s035',title:'Mary Had a Little Lamb',album:'Single (1972)',year:1972},
+  {id:'s036',title:'Hi Hi Hi',album:'Single (1972)',year:1972},{id:'s037',title:'C Moon',album:'Single (1972)',year:1972},
+  {id:'s038',title:'Big Barn Bed',album:'Red Rose Speedway',year:1973},{id:'s039',title:'My Love',album:'Red Rose Speedway',year:1973},
+  {id:'s040',title:'Get on the Right Thing',album:'Red Rose Speedway',year:1973},{id:'s041',title:'One More Kiss',album:'Red Rose Speedway',year:1973},
+  {id:'s042',title:'Little Lamb Dragonfly',album:'Red Rose Speedway',year:1973},{id:'s043',title:'Single Pigeon',album:'Red Rose Speedway',year:1973},
+  {id:'s044',title:'When the Night',album:'Red Rose Speedway',year:1973},{id:'s045',title:'Loup (1st Indian on the Moon)',album:'Red Rose Speedway',year:1973},
+  {id:'s046',title:'Helen Wheels',album:'Single (1973)',year:1973},
+  {id:'s047',title:'Band on the Run',album:'Band on the Run',year:1973},{id:'s048',title:'Jet',album:'Band on the Run',year:1973},
+  {id:'s049',title:'Bluebird',album:'Band on the Run',year:1973},{id:'s050',title:'Mrs Vandebilt',album:'Band on the Run',year:1973},
+  {id:'s051',title:'Let Me Roll It',album:'Band on the Run',year:1973},{id:'s052',title:'Mamunia',album:'Band on the Run',year:1973},
+  {id:'s053',title:'No Words',album:'Band on the Run',year:1973},{id:'s054',title:"Picasso's Last Words",album:'Band on the Run',year:1973},
+  {id:'s055',title:'Nineteen Hundred and Eighty Five',album:'Band on the Run',year:1973},
+  {id:'s056',title:"Junior's Farm",album:'Single (1974)',year:1974},{id:'s057',title:'Sally G',album:'Single (1974)',year:1974},
+  {id:'s058',title:'Venus and Mars',album:'Venus and Mars',year:1975},{id:'s059',title:'Rock Show',album:'Venus and Mars',year:1975},
+  {id:'s060',title:'Love in Song',album:'Venus and Mars',year:1975},{id:'s061',title:'You Gave Me the Answer',album:'Venus and Mars',year:1975},
+  {id:'s062',title:'Magneto and Titanium Man',album:'Venus and Mars',year:1975},{id:'s063',title:'Letting Go',album:'Venus and Mars',year:1975},
+  {id:'s064',title:'Spirits of Ancient Egypt',album:'Venus and Mars',year:1975},{id:'s065',title:'Medicine Jar',album:'Venus and Mars',year:1975},
+  {id:'s066',title:'Call Me Back Again',album:'Venus and Mars',year:1975},{id:'s067',title:'Listen to What the Man Said',album:'Venus and Mars',year:1975},
+  {id:'s068',title:'Treat Her Gently / Lonely Old People',album:'Venus and Mars',year:1975},
+  {id:'s069',title:"Let 'Em In",album:'Wings at the Speed of Sound',year:1976},{id:'s070',title:'The Note You Never Wrote',album:'Wings at the Speed of Sound',year:1976},
+  {id:'s071',title:"She's My Baby",album:'Wings at the Speed of Sound',year:1976},{id:'s072',title:'Beware My Love',album:'Wings at the Speed of Sound',year:1976},
+  {id:'s073',title:'Silly Love Songs',album:'Wings at the Speed of Sound',year:1976},{id:'s074',title:'Cook of the House',album:'Wings at the Speed of Sound',year:1976},
+  {id:'s075',title:'San Ferry Anne',album:'Wings at the Speed of Sound',year:1976},{id:'s076',title:'Warm and Beautiful',album:'Wings at the Speed of Sound',year:1976},
+  {id:'s077',title:'London Town',album:'London Town',year:1978},{id:'s078',title:'Cafe on the Left Bank',album:'London Town',year:1978},
+  {id:'s079',title:"I'm Carrying",album:'London Town',year:1978},{id:'s080',title:'Girlfriend',album:'London Town',year:1978},
+  {id:'s081',title:"I've Had Enough",album:'London Town',year:1978},{id:'s082',title:'With a Little Luck',album:'London Town',year:1978},
+  {id:'s083',title:'Famous Groupies',album:'London Town',year:1978},{id:'s084',title:'Deliver Your Children',album:'London Town',year:1978},
+  {id:'s085',title:'Morse Moose and the Grey Goose',album:'London Town',year:1978},
+  {id:'s086',title:'Getting Closer',album:'Back to the Egg',year:1979},{id:'s087',title:'Spin It On',album:'Back to the Egg',year:1979},
+  {id:'s088',title:'Again and Again and Again',album:'Back to the Egg',year:1979},{id:'s089',title:'Old Siam, Sir',album:'Back to the Egg',year:1979},
+  {id:'s090',title:'Arrow Through Me',album:'Back to the Egg',year:1979},{id:'s091',title:'Rockestra Theme',album:'Back to the Egg',year:1979},
+  {id:'s092',title:"Baby's Request",album:'Back to the Egg',year:1979},
+  {id:'s093',title:'Wonderful Christmastime',album:'Single (1979)',year:1979},
+  {id:'s094',title:'Coming Up',album:'McCartney II',year:1980},{id:'s095',title:'Temporary Secretary',album:'McCartney II',year:1980},
+  {id:'s096',title:'Waterfalls',album:'McCartney II',year:1980},{id:'s097',title:'Nobody Knows',album:'McCartney II',year:1980},
+  {id:'s098',title:'Front Parlour',album:'McCartney II',year:1980},{id:'s099',title:"Summer's Day Song",album:'McCartney II',year:1980},
+  {id:'s100',title:'Bogey Music',album:'McCartney II',year:1980},{id:'s101',title:'One of These Days',album:'McCartney II',year:1980},
+  {id:'s102',title:'Tug of War',album:'Tug of War',year:1982},{id:'s103',title:'Take It Away',album:'Tug of War',year:1982},
+  {id:'s104',title:'Somebody Who Cares',album:'Tug of War',year:1982},{id:'s105',title:'Here Today',album:'Tug of War',year:1982},
+  {id:'s106',title:'Ballroom Dancing',album:'Tug of War',year:1982},{id:'s107',title:'Wanderlust',album:'Tug of War',year:1982},
+  {id:'s108',title:'Get It',album:'Tug of War',year:1982},{id:'s109',title:'Dress Me Up as a Robber',album:'Tug of War',year:1982},
+  {id:'s110',title:'Ebony and Ivory',album:'Tug of War',year:1982},
+  {id:'s111',title:'Pipes of Peace',album:'Pipes of Peace',year:1983},{id:'s112',title:'Say Say Say',album:'Pipes of Peace',year:1983},
+  {id:'s113',title:'The Other Me',album:'Pipes of Peace',year:1983},{id:'s114',title:'So Bad',album:'Pipes of Peace',year:1983},
+  {id:'s115',title:'The Man',album:'Pipes of Peace',year:1983},{id:'s116',title:'Sweetest Little Show',album:'Pipes of Peace',year:1983},
+  {id:'s117',title:'Average Person',album:'Pipes of Peace',year:1983},{id:'s118',title:'Tug of Peace',album:'Pipes of Peace',year:1983},
+  {id:'s119',title:'Through Our Love',album:'Pipes of Peace',year:1983},
+  {id:'s120',title:'No More Lonely Nights',album:'Broad Street (1984)',year:1984},
+  {id:'s121',title:'Stranglehold',album:'Press to Play',year:1986},{id:'s122',title:'Only Love Remains',album:'Press to Play',year:1986},
+  {id:'s123',title:'Press',album:'Press to Play',year:1986},{id:'s124',title:'Pretty Little Head',album:'Press to Play',year:1986},
+  {id:'s125',title:'Move Over Busker',album:'Press to Play',year:1986},{id:'s126',title:'Angry',album:'Press to Play',year:1986},
+  {id:'s127',title:'My Brave Face',album:'Flowers in the Dirt',year:1989},{id:'s128',title:'Rough Ride',album:'Flowers in the Dirt',year:1989},
+  {id:'s129',title:'You Want Her Too',album:'Flowers in the Dirt',year:1989},{id:'s130',title:'Distractions',album:'Flowers in the Dirt',year:1989},
+  {id:'s131',title:'We Got Married',album:'Flowers in the Dirt',year:1989},{id:'s132',title:'Put It There',album:'Flowers in the Dirt',year:1989},
+  {id:'s133',title:'Figure of Eight',album:'Flowers in the Dirt',year:1989},{id:'s134',title:'This One',album:'Flowers in the Dirt',year:1989},
+  {id:'s135',title:'That Day Is Done',album:'Flowers in the Dirt',year:1989},{id:'s136',title:'How Many People',album:'Flowers in the Dirt',year:1989},
+  {id:'s137',title:'Motor of Love',album:'Flowers in the Dirt',year:1989},
+  {id:'s138',title:'Off the Ground',album:'Off the Ground',year:1993},{id:'s139',title:'Looking for Changes',album:'Off the Ground',year:1993},
+  {id:'s140',title:'Hope of Deliverance',album:'Off the Ground',year:1993},{id:'s141',title:'I Owe It All to You',album:'Off the Ground',year:1993},
+  {id:'s142',title:'Biker Like an Icon',album:'Off the Ground',year:1993},{id:'s143',title:'Peace in the Neighbourhood',album:'Off the Ground',year:1993},
+  {id:'s144',title:'Golden Earth Girl',album:'Off the Ground',year:1993},{id:'s145',title:'The Lovers That Never Were',album:'Off the Ground',year:1993},
+  {id:'s146',title:'Get Out of My Way',album:'Off the Ground',year:1993},{id:'s147',title:"C'mon People",album:'Off the Ground',year:1993},
+  {id:'s148',title:'The Song We Were Singing',album:'Flaming Pie',year:1997},{id:'s149',title:'The World Tonight',album:'Flaming Pie',year:1997},
+  {id:'s150',title:'If You Wanna',album:'Flaming Pie',year:1997},{id:'s151',title:'Somedays',album:'Flaming Pie',year:1997},
+  {id:'s152',title:'Young Boy',album:'Flaming Pie',year:1997},{id:'s153',title:'Calico Skies',album:'Flaming Pie',year:1997},
+  {id:'s154',title:'Flaming Pie',album:'Flaming Pie',year:1997},{id:'s155',title:'Heaven on a Sunday',album:'Flaming Pie',year:1997},
+  {id:'s156',title:'Used to Be Bad',album:'Flaming Pie',year:1997},{id:'s157',title:'Little Willow',album:'Flaming Pie',year:1997},
+  {id:'s158',title:'Really Love You',album:'Flaming Pie',year:1997},{id:'s159',title:'Beautiful Night',album:'Flaming Pie',year:1997},
+  {id:'s160',title:'Great Day',album:'Flaming Pie',year:1997},
+  {id:'s161',title:'Lonely Road',album:'Driving Rain',year:2001},{id:'s162',title:'From a Lover to a Friend',album:'Driving Rain',year:2001},
+  {id:'s163',title:'Driving Rain',album:'Driving Rain',year:2001},{id:'s164',title:'Tiny Bubble',album:'Driving Rain',year:2001},
+  {id:'s165',title:'Magic',album:'Driving Rain',year:2001},{id:'s166',title:'Your Way',album:'Driving Rain',year:2001},
+  {id:'s167',title:'Back in the Sunshine Again',album:'Driving Rain',year:2001},{id:'s168',title:'Your Loving Flame',album:'Driving Rain',year:2001},
+  {id:'s169',title:'Rinse the Raindrops',album:'Driving Rain',year:2001},
+  {id:'s170',title:'Fine Line',album:'Chaos and Creation in the Backyard',year:2005},{id:'s171',title:'How Kind of You',album:'Chaos and Creation in the Backyard',year:2005},
+  {id:'s172',title:'Jenny Wren',album:'Chaos and Creation in the Backyard',year:2005},{id:'s173',title:'Friends to Go',album:'Chaos and Creation in the Backyard',year:2005},
+  {id:'s174',title:'English Tea',album:'Chaos and Creation in the Backyard',year:2005},{id:'s175',title:'Too Much Rain',album:'Chaos and Creation in the Backyard',year:2005},
+  {id:'s176',title:'A Certain Softness',album:'Chaos and Creation in the Backyard',year:2005},{id:'s177',title:'Riding to Vanity Fair',album:'Chaos and Creation in the Backyard',year:2005},
+  {id:'s178',title:'Follow Me',album:'Chaos and Creation in the Backyard',year:2005},{id:'s179',title:'Promise to You Girl',album:'Chaos and Creation in the Backyard',year:2005},
+  {id:'s180',title:'This Never Happened Before',album:'Chaos and Creation in the Backyard',year:2005},{id:'s181',title:'Anyway',album:'Chaos and Creation in the Backyard',year:2005},
+  {id:'s182',title:'Dance Tonight',album:'Memory Almost Full',year:2007},{id:'s183',title:'Ever Present Past',album:'Memory Almost Full',year:2007},
+  {id:'s184',title:'See Your Sunshine',album:'Memory Almost Full',year:2007},{id:'s185',title:'Only Mama Knows',album:'Memory Almost Full',year:2007},
+  {id:'s186',title:'You Tell Me',album:'Memory Almost Full',year:2007},{id:'s187',title:'Mr Bellamy',album:'Memory Almost Full',year:2007},
+  {id:'s188',title:'Gratitude',album:'Memory Almost Full',year:2007},{id:'s189',title:'Vintage Clothes',album:'Memory Almost Full',year:2007},
+  {id:'s190',title:'That Was Me',album:'Memory Almost Full',year:2007},{id:'s191',title:'Feet in the Clouds',album:'Memory Almost Full',year:2007},
+  {id:'s192',title:'House of Wax',album:'Memory Almost Full',year:2007},{id:'s193',title:'The End of the End',album:'Memory Almost Full',year:2007},
+  {id:'s194',title:'Nod Your Head',album:'Memory Almost Full',year:2007},
+  {id:'s195',title:'Save Us',album:'New',year:2013},{id:'s196',title:'Alligator',album:'New',year:2013},
+  {id:'s197',title:'On My Way to Work',album:'New',year:2013},{id:'s198',title:'Queenie Eye',album:'New',year:2013},
+  {id:'s199',title:'Early Days',album:'New',year:2013},{id:'s200',title:'New',album:'New',year:2013},
+  {id:'s201',title:'Appreciate',album:'New',year:2013},{id:'s202',title:'Hosanna',album:'New',year:2013},
+  {id:'s203',title:'Looking at Her',album:'New',year:2013},{id:'s204',title:'Road',album:'New',year:2013},
+  {id:'s205',title:"I Don't Know",album:'Egypt Station',year:2018},{id:'s206',title:'Come On to Me',album:'Egypt Station',year:2018},
+  {id:'s207',title:'Happy With You',album:'Egypt Station',year:2018},{id:'s208',title:'Who Cares',album:'Egypt Station',year:2018},
+  {id:'s209',title:'Fuh You',album:'Egypt Station',year:2018},{id:'s210',title:'Confidante',album:'Egypt Station',year:2018},
+  {id:'s211',title:'People Want Peace',album:'Egypt Station',year:2018},{id:'s212',title:'Hand in Hand',album:'Egypt Station',year:2018},
+  {id:'s213',title:'Dominoes',album:'Egypt Station',year:2018},{id:'s214',title:'Back in Brazil',album:'Egypt Station',year:2018},
+  {id:'s215',title:'Despite Repeated Warnings',album:'Egypt Station',year:2018},{id:'s216',title:'Hunt You Down / Naked / C-Link',album:'Egypt Station',year:2018},
+  {id:'s217',title:'Long Tailed Winter Bird',album:'McCartney III',year:2020},{id:'s218',title:'Find My Way',album:'McCartney III',year:2020},
+  {id:'s219',title:'Pretty Boys',album:'McCartney III',year:2020},{id:'s220',title:'Women and Wives',album:'McCartney III',year:2020},
+  {id:'s221',title:'Lavatory Lil',album:'McCartney III',year:2020},{id:'s222',title:'The Kiss of Venus',album:'McCartney III',year:2020},
+  {id:'s223',title:'Seize the Day',album:'McCartney III',year:2020},{id:'s224',title:'Deep Deep Feeling',album:'McCartney III',year:2020},
+  {id:'s225',title:"Slidin'",album:'McCartney III',year:2020},{id:'s226',title:'Winter Bird / When Winter Comes',album:'McCartney III',year:2020},
+  {id:'s227',title:'Spies Like Us',album:'Single (1985)',year:1985},
+  {id:'s228',title:'Once Upon a Long Ago',album:'Single (1987)',year:1987},
+  {id:'s229',title:'Freedom',album:'Single (2001)',year:2001},
+];
+
+var songs=BASE.map(function(s){return Object.assign({},s);});
+var scores={};
+try{var _sc=localStorage.getItem('pmr_scores');if(_sc)scores=JSON.parse(_sc);}catch(e){}
+try{var _ex=localStorage.getItem('pmr_extra');if(_ex){var _exArr=JSON.parse(_ex);_exArr.forEach(function(e){if(!songs.find(function(x){return x.id===e.id;}))songs.push(e);});}}catch(e){}
+
+function persist(){
+  try{
+    localStorage.setItem('pmr_scores',JSON.stringify(scores));
+    var extra=songs.filter(function(s){return !BASE.find(function(b){return b.id===s.id;});});
+    localStorage.setItem('pmr_extra',JSON.stringify(extra));
+  }catch(e){}
+}
+
+function avg(sid){
+  var sc=scores[sid];if(!sc)return null;
+  var sum=CRIT.reduce(function(a,c){return a+(sc[c.id]||5);},0);
+  return Math.round(sum/CRIT.length*10)/10;
+}
+
+function albums(){
+  var seen={},out=[];
+  songs.forEach(function(s){if(!seen[s.album]){seen[s.album]=true;out.push({album:s.album,year:s.year});}});
+  out.sort(function(a,b){return a.year-b.year;});
+  return out.map(function(x){return x.album;});
+}
+
+function fillAlbumSelects(){
+  var albs=albums();
+  ['album-filter','album-rank-filter'].forEach(function(id){
+    var el=document.getElementById(id);
+    var cur=el.value;
+    el.innerHTML='<option value="">All albums</option>';
+    albs.forEach(function(a){var o=document.createElement('option');o.value=a;o.textContent=a;el.appendChild(o);});
+    if(cur)el.value=cur;
+  });
+}
+
+function buildCritTable(){
+  var body=document.getElementById('crit-body');body.innerHTML='';
+  CRIT.forEach(function(c){
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td class="crit-name-cell"><span class="crit-name">'+c.name+'</span><span class="crit-hint">'+c.hint+'</span></td>'
+      +'<td class="crit-slider-cell">'
+        +'<div class="slider-row">'
+          +'<span class="pole">'+c.lo+'</span>'
+          +'<input type="range" min="1" max="10" step="1" value="5" id="sl-'+c.id+'" oninput="onSlide()">'
+          +'<span class="pole right">'+c.hi+'</span>'
+        +'</div>'
+      +'</td>'
+      +'<td class="crit-val" id="val-'+c.id+'">5</td>';
+    body.appendChild(tr);
+  });
+}
+
+function onSlide(){
+  var vals=CRIT.map(function(c){
+    var v=parseInt(document.getElementById('sl-'+c.id).value);
+    document.getElementById('val-'+c.id).textContent=v;
+    return v;
+  });
+  var total=(Math.round(vals.reduce(function(a,b){return a+b;},0)/vals.length*10)/10).toFixed(1);
+  var el=document.getElementById('hero-score');
+  el.textContent=total;el.className='big-score scored';
+  document.getElementById('hero-denom').textContent='/10';
+}
+
+function buildSongPicker(){
+  var af=document.getElementById('album-filter').value;
+  var sel=document.getElementById('song-picker');
+  var cur=sel.value;
+  var list=af?songs.filter(function(s){return s.album===af;}):songs;
+  sel.innerHTML='';
+  list.forEach(function(s){
+    var o=document.createElement('option');o.value=s.id;
+    o.textContent=(scores[s.id]?'\u2713 ':'')+s.title;
+    sel.appendChild(o);
+  });
+  if(cur&&list.find(function(s){return s.id===cur;}))sel.value=cur;
+  loadSong();
+}
+
+function loadSong(){
+  var sid=document.getElementById('song-picker').value;
+  var song=songs.find(function(s){return s.id===sid;});
+  var sc=scores[sid];
+  if(!song)return;
+  document.getElementById('hero-title').textContent=song.title;
+  document.getElementById('hero-album').textContent=song.album+' ('+song.year+')';
+  var wrap=document.getElementById('hero-art-wrap');
+  wrap.innerHTML='';wrap.appendChild(artEl(song.album,68));
+  var a=avg(sid);
+  var scoreEl=document.getElementById('hero-score');
+  if(a!==null){scoreEl.textContent=a.toFixed(1);scoreEl.className='big-score scored';document.getElementById('hero-denom').textContent='/10';}
+  else{scoreEl.textContent='-';scoreEl.className='big-score';document.getElementById('hero-denom').textContent='';}
+  document.getElementById('hero-tag').innerHTML=sc?'<span class="scored-tag">&#10003; Scored</span>':'<span class="unscored-tag">Not scored yet</span>';
+  CRIT.forEach(function(c){
+    var sl=document.getElementById('sl-'+c.id);var vl=document.getElementById('val-'+c.id);
+    if(sl){var v=sc?sc[c.id]||5:5;sl.value=v;vl.textContent=v;}
+  });
+}
+
+function resetSliders(){
+  CRIT.forEach(function(c){document.getElementById('sl-'+c.id).value=5;document.getElementById('val-'+c.id).textContent=5;});
+  var scoreEl=document.getElementById('hero-score');
+  scoreEl.textContent='-';scoreEl.className='big-score';document.getElementById('hero-denom').textContent='';
+}
+
+function saveSong(){
+  var sid=document.getElementById('song-picker').value;if(!sid)return;
+  var entry={};
+  CRIT.forEach(function(c){entry[c.id]=parseInt(document.getElementById('sl-'+c.id).value);});
+  scores[sid]=entry;persist();
+  var a=avg(sid);
+  document.getElementById('hero-score').textContent=a.toFixed(1);
+  document.getElementById('hero-score').className='big-score scored';
+  document.getElementById('hero-denom').textContent='/10';
+  document.getElementById('hero-tag').innerHTML='<span class="scored-tag">&#10003; Scored</span>';
+  buildSongPicker();
+  var f=document.getElementById('flash-msg');f.classList.add('show');setTimeout(function(){f.classList.remove('show');},2000);
+}
+
+function renderStats(){
+  var scored=songs.filter(function(s){return scores[s.id];});
+  var totals=scored.map(function(s){return avg(s.id);});
+  var avgAll=totals.length?(Math.round(totals.reduce(function(a,b){return a+b;},0)/totals.length*10)/10).toFixed(1):'-';
+  var pct=Math.round(scored.length/songs.length*100);
+  document.getElementById('stats-row').innerHTML=
+    '<div class="stat-card"><div class="stat-val">'+scored.length+'</div><div class="stat-lbl">Songs scored</div></div>'
+    +'<div class="stat-card"><div class="stat-val">'+(songs.length-scored.length)+'</div><div class="stat-lbl">Still to go</div></div>'
+    +'<div class="stat-card"><div class="stat-val">'+avgAll+'</div><div class="stat-lbl">Average score</div></div>'
+    +'<div class="stat-card"><div class="stat-val">'+pct+'%</div><div class="stat-lbl">Complete</div></div>';
+}
+
+function renderRanking(){
+  renderStats();
+  var q=(document.getElementById('search').value||'').toLowerCase();
+  var sortBy=document.getElementById('sort-by').value;
+  var af=document.getElementById('album-rank-filter').value;
+  var listEl=document.getElementById('ranking-list');
+  var filtered=songs.filter(function(s){
+    return(!af||s.album===af)&&(s.title.toLowerCase().indexOf(q)>=0||s.album.toLowerCase().indexOf(q)>=0);
+  });
+  var scored=filtered.filter(function(s){return scores[s.id];}).map(function(s){
+    var sc=scores[s.id];
+    return Object.assign({},s,{sc:sc,total:avg(s.id),sv:sortBy==='total'?avg(s.id):(sc[sortBy]||0)});
+  }).sort(function(a,b){return b.sv-a.sv;});
+  var unscored=filtered.filter(function(s){return !scores[s.id];});
+  listEl.innerHTML='';
+  if(!scored.length&&!unscored.length){listEl.innerHTML='<div class="empty-state">No songs match your search.</div>';return;}
+  if(!scored.length){listEl.innerHTML='<div class="empty-state">Score some songs to build your ranking!</div>';}
+  scored.forEach(function(s,i){
+    var d=document.createElement('div');
+    d.className='rank-card'+(i===0?' top1':i<3?' top3':'');
+    var numDiv=document.createElement('div');numDiv.className='rank-num';numDiv.textContent=i+1;
+    var artDiv=artEl(s.album,50);
+    var info=document.createElement('div');info.className='rank-info';
+    var pills=CRIT.map(function(c){return '<span class="pill">'+c.name+': '+(s.sc[c.id]||'-')+'</span>';}).join('');
+    info.innerHTML='<div class="rank-title">'+s.title+'</div><div class="rank-album">'+s.album+' ('+s.year+')</div><div class="rank-pills">'+pills+'</div>';
+    var scoreDiv=document.createElement('div');scoreDiv.style.cssText='text-align:right;flex-shrink:0';
+    scoreDiv.innerHTML='<div class="rank-score">'+s.total.toFixed(1)+'</div><div class="rank-denom">/10</div>';
+    d.appendChild(numDiv);d.appendChild(artDiv);d.appendChild(info);d.appendChild(scoreDiv);
+    d.onclick=function(){
+      document.getElementById('album-filter').value=s.album;
+      buildSongPicker();
+      document.getElementById('song-picker').value=s.id;
+      loadSong();showTab('score');window.scrollTo({top:0,behavior:'smooth'});
+    };
+    listEl.appendChild(d);
+  });
+  if(unscored.length){
+    var lbl=document.createElement('div');lbl.className='divider-label';
+    lbl.textContent='Not yet scored \u2014 '+unscored.length+' song'+(unscored.length!==1?'s':'');
+    listEl.appendChild(lbl);
+    unscored.forEach(function(s){
+      var d=document.createElement('div');d.className='unscored-card';
+      var artDiv=artEl(s.album,38);
+      var info=document.createElement('div');info.style.cssText='flex:1;min-width:0';
+      info.innerHTML='<div class="rank-title" style="font-size:13px">'+s.title+'</div><div class="rank-album">'+s.album+'</div>';
+      var tag=document.createElement('div');tag.style.cssText='font-size:10px;color:#7a5a30;font-weight:700;text-transform:uppercase;letter-spacing:.5px;flex-shrink:0';tag.textContent='Unscored';
+      d.appendChild(artDiv);d.appendChild(info);d.appendChild(tag);
+      d.onclick=function(){document.getElementById('album-filter').value=s.album;buildSongPicker();document.getElementById('song-picker').value=s.id;loadSong();showTab('score');window.scrollTo({top:0,behavior:'smooth'});};
+      listEl.appendChild(d);
+    });
+  }
+}
+
+function renderMgmt(){
+  document.getElementById('song-count').textContent=songs.length;
+  var body=document.getElementById('mgmt-body');body.innerHTML='';
+  var curAlbum='';
+  songs.forEach(function(s){
+    if(s.album!==curAlbum){
+      curAlbum=s.album;
+      var h=document.createElement('div');h.className='mgmt-album-hdr';h.textContent=curAlbum;body.appendChild(h);
+    }
+    var r=document.createElement('div');r.className='mgmt-row';
+    r.innerHTML='<span class="mgmt-name">'+s.title+'</span>'
+      +'<div style="display:flex;align-items:center;gap:10px">'
+      +'<span style="font-size:11px;color:#7a5a30;font-weight:500">'+s.year+'</span>'
+      +(scores[s.id]?'<div class="mgmt-check">&#10003;</div>':'')+'</div>';
+    body.appendChild(r);
+  });
+}
+
+function addSong(){
+  var title=document.getElementById('new-title').value.trim();if(!title)return;
+  var album=document.getElementById('new-album').value.trim()||'Unknown';
+  var year=parseInt(document.getElementById('new-year').value)||0;
+  var era=document.getElementById('new-era').value;
+  songs.push({id:'c'+Date.now(),title:title,album:album,year:year,era:era});persist();
+  document.getElementById('new-title').value='';document.getElementById('new-album').value='';document.getElementById('new-year').value='';
+  fillAlbumSelects();buildSongPicker();renderMgmt();
+  var f=document.getElementById('add-flash');f.textContent='"'+title+'" added!';f.classList.add('show');
+  setTimeout(function(){f.classList.remove('show');},2500);
+}
+
+function showTab(id){
+  var tabs=['score','rank','add'];
+  document.querySelectorAll('.nav-btn').forEach(function(b,i){b.classList.toggle('active',tabs[i]===id);});
+  tabs.forEach(function(t){document.getElementById('panel-'+t).classList.toggle('active',t===id);});
+  if(id==='rank')renderRanking();
+  if(id==='add')renderMgmt();
+  if(id==='score'){fillAlbumSelects();buildSongPicker();}
+}
+
+buildCritTable();
+fillAlbumSelects();
+buildSongPicker();
+</script>
+</body>
+</html>
